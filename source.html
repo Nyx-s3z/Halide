@@ -220,7 +220,7 @@ $('plus').onclick=()=>$('newfile').click();$('listview').onclick=()=>{setView('l
 $('newfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!/\.(jpe?g|png|gif|webp|bmp)$/i.test(f.name))return;const u=URL.createObjectURL(f),i=await image(u);enter();load(i,i.width,i.height);s={...zero};sliders();URL.revokeObjectURL(u);requestAnimationFrame(()=>requestAnimationFrame(save))};
 $('out').onclick=async()=>{try{await window.halide.request('POST','/api/logout')}catch(e){}me=null;mem.clear();close();document.body.classList.remove('studio');head.hidden=true;app.hidden=true;signup=false;auth()};
 brand.innerHTML='<span class="inline-block w-5 h-5 rounded-full mr-2 align-[-3px]" style="background:conic-gradient(#7c9cff,#ff7ab6,#ffd27a,#7c9cff)"></span>Halide';brand.style.cursor='pointer';brand.tabIndex=0;brand.onclick=home;brand.onkeydown=e=>e.key==='Enter'&&home();
-async function start(){close();$('startup').hidden=false;head.hidden=true;app.hidden=true;try{const user=await window.halide.request('GET','/api/me');me=user.email;signup=false;await projects()}catch(e){me=null;signup=false;auth()}finally{$('startup').hidden=true}}
+async function start(){close();$('startup').hidden=false;head.hidden=true;app.hidden=true;try{const user=await window.halide.request('GET','/api/me');me=user.email;signup=false;$('startup').hidden=true;await projects()}catch(e){me=null;signup=false;auth();const message=e.message||'Could not load your account.';if(message!=='Please sign in.')$('aerr').textContent=message}finally{$('startup').hidden=true}}
 start();
 
 const fx=mkEl('div',$('panel'),'pro');mkEl('h2',fx,'','Effects');
