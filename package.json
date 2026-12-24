@@ -1,0 +1,25 @@
+{
+  "name": "halide",
+  "productName": "Halide",
+  "version": "0.1.0",
+  "description": "Halide photo editor",
+  "author": "Halide",
+  "main": "main.js",
+  "scripts": {
+    "prepare-app": "node prepare.js",
+    "start": "npm run prepare-app && electron .",
+    "dmg": "npm run prepare-app && electron-builder --mac dmg --universal --publish never",
+    "exe": "npm run prepare-app && electron-builder --win nsis --x64 --publish never"
+  },
+  "build": {
+    "appId": "com.halide.editor",
+    "files": [
+      "main.js",
+      "app/**"
+    ]
+  },
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.12"
+  }
+}
