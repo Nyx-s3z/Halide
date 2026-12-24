@@ -15,6 +15,7 @@
     "appId": "com.halide.editor",
     "files": [
       "main.js",
+      "preload.js",
       "app/**"
     ]
   },
