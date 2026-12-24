@@ -9,7 +9,6 @@ const fs = require('fs');
   }
   const html = fs.readFileSync('source.html', 'utf8')
     .replace('https://cdn.tailwindcss.com/3.4.17', 'tailwind.js')
-    .replace(";$('newfile').click()}", '}') // show the empty project list with +
-    .replace('</body></html>', () => "<script>$('go').click()</script></body></html>");
+    .replace(";$('newfile').click()}", '}');
   fs.writeFileSync('app/index.html', html);
 })();
