@@ -8,6 +8,6 @@ const fs = require('fs');
     fs.writeFileSync('app/tailwind.js', await res.text());
   }
   const html = fs.readFileSync('source.html', 'utf8')
-    .replace('https://cdn.tailwindcss.com/3.4.17', 'tailwind.js')
+    .replace('https://cdn.tailwindcss.com/3.4.17', 'tailwind.js');
   fs.writeFileSync('app/index.html', html);
 })();
