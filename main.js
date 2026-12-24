@@ -33,7 +33,8 @@ function saveSession(token) {
 }
 
 ipcMain.handle('halide:request', async (_event, { method = 'GET', route, body }) => {
-  if (typeof route !== 'string' || !/^\\/api\\/(me|signup|login|logout|projects(?:\\/\\d{1,15})?)$/.test(route)) {
+  const allowedMethods = ['GET', 'POST', 'PUT', 'DELETE'];
+  if (typeof route !== 'string' || !/^\/api\/(me|signup|login|logout|projects(?:\/\d{1,15})?)$/.test(route) || !allowedMethods.includes(method)) {
     throw new Error('Unsupported Halide API request.');
   }
   const headers = { Accept: 'application/json' };
@@ -45,7 +46,7 @@ ipcMain.handle('halide:request', async (_event, { method = 'GET', route, body })
     body: body === undefined ? undefined : JSON.stringify(body)
   });
   const cookies = response.headers.getSetCookie?.() || [];
-  const sid = cookies.map(value => value.match(/(?:^|;\\s*)sid=([^;]+)/)).find(Boolean);
+  const sid = cookies.map(value => value.match(/(?:^|;\s*)sid=([^;]+)/)).find(Boolean);
   if (sid) saveSession(decodeURIComponent(sid[1]));
   let data = {};
   try { data = await response.json(); } catch {}
