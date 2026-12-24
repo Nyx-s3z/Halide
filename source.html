@@ -21,27 +21,17 @@ select.b option{background:var(--panel)}
 #save[data-tip]::after{left:auto;right:0;transform:none}
 .b svg{width:22px;height:22px;pointer-events:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 input[type=range]{width:100%;accent-color:var(--hi)}
-#hero h1{animation:rise 1s cubic-bezier(.2,.8,.2,1) both}
-@keyframes rise{from{opacity:0;transform:translateY(40px);letter-spacing:.05em}}
-.strip i{flex:1;height:100%;animation:wave 3s ease-in-out infinite alternate}
-@keyframes wave{to{transform:scaleY(.35)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head>
 <body>
-<header class="flex flex-wrap items-center gap-2 p-3 border-b border-[var(--line)]">
+<header hidden class="flex flex-wrap items-center gap-2 p-3 border-b border-[var(--line)]">
 <b class="text-xl mr-auto">Halide</b>
 <select id="look" class="b" aria-label="Theme"><option value="dark">Dark</option><option value="softdark">Soft dark</option><option value="light">Light</option><option value="softlight">Soft light</option></select>
 <button class="b" id="side">Swap panel side</button>
 <label class="b cursor-pointer">Open photo<input id="file" type="file" accept=".jpg,.jpeg,.png,.gif,.webp,.bmp" class="sr-only"></label>
 <button class="b on" id="save">Save PNG</button>
 </header>
-<section id="hero" class="px-6 py-12 text-center">
-<h1 class="text-5xl md:text-7xl font-extrabold">Develop your photos.</h1>
-<p class="mt-3 text-[var(--mute)]">Open a picture, or try the tools on the sample below.</p>
-<div class="strip flex gap-1 h-16 max-w-2xl mx-auto mt-6" id="strip" aria-hidden="true"></div>
-<a href="#app" class="b on inline-block mt-6">Start editing</a>
-</section>
-<main id="app" class="flex flex-col md:flex-row gap-3 p-3">
+<main hidden id="app" class="flex flex-col md:flex-row gap-3 p-3">
 <div class="flex-1 min-w-0">
 <div class="flex flex-wrap gap-2 mb-2" id="tools">
 <button class="b on" data-t="none">View</button><button class="b" data-t="brush">Brush</button><button class="b" data-t="erase">Eraser</button><button class="b" data-t="text">Text</button><button class="b" data-t="crop">Crop</button>
@@ -109,7 +99,6 @@ function theme(v){document.documentElement.dataset.look=v;$('look').value=v;try{
 $('look').onchange=e=>theme(e.target.value);
 let saved;try{saved=localStorage.getItem('halide-look')}catch(e){}theme(saved||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
 $('side').onclick=()=>$('panel').classList.toggle('md:order-first');
-for(let i=0;i<24;i++){const b=document.createElement('i');b.style.cssText=`background:hsl(${200+i*7} 80% 62%);animation-delay:${-i*.14}s;border-radius:99px`;$('strip').append(b)}
 const d=mk(1200,800),g=d.getContext('2d'),sky=g.createLinearGradient(0,0,0,800);sky.addColorStop(0,'#2b3a75');sky.addColorStop(.7,'#f29a76');g.fillStyle=sky;g.fillRect(0,0,1200,800);
 g.fillStyle='#ffe2a8';g.beginPath();g.arc(800,430,90,0,7);g.fill();
 [['#6b5a86',480],['#3f416b',570],['#1d2740',660]].forEach(([col,y],j)=>{g.fillStyle=col;g.beginPath();g.moveTo(0,800);for(let i=0;i<=1200;i+=40)g.lineTo(i,y+Math.sin(i/150+j*2)*60);g.lineTo(1200,800);g.fill()});
@@ -137,7 +126,6 @@ body.studio{height:100vh;height:100dvh;display:flex;flex-direction:column;overfl
 .studio #stage #c:not([style*="width"]){max-height:100%}
 .studio #app>div{display:flex;flex-direction:column;min-height:0}
 }
-#go{background:var(--hi);color:var(--bg);font-weight:600;padding:8px 14px}#go:hover{color:var(--bg)}
 dialog{background:var(--panel);color:var(--text);border-radius:12px;padding:20px;max-width:28rem}dialog::backdrop{background:#0008}
 </style>
 <dialog id="help"><h2 class="font-semibold text-lg">Help</h2><p class="text-sm my-2">Open a photo, pick a tool on the left, then drag on the photo. Filters change the whole picture at the chosen strength. Hold the eye icon to see it without adjustments, paint or text. Undo fixes mistakes, and Save downloads a PNG.</p><h3 class="font-semibold">Shortcuts (Ctrl is ⌘ on Mac)</h3><p id="keys" class="text-sm whitespace-pre-line my-2"></p><form method="dialog"><button class="b on">Close</button></form></dialog>
@@ -145,7 +133,7 @@ dialog{background:var(--panel);color:var(--text);border-radius:12px;padding:20px
 (()=>{
 const el=(h)=>{const t=document.createElement('template');t.innerHTML=h;return t.content.firstChild};
 const head=document.querySelector('header'),app=$('app'),stage=c.parentNode;stage.id='stage';stage.style.alignItems='flex-start';
-const go=el('<button class="b" id="go">Get started</button>'),q=el('<button class="b pro" id="q">?</button>');head.append(q,go);q.dataset.tip='Help and shortcuts';q.setAttribute('aria-label','Help and shortcuts');q.style.fontSize='20px';q.onclick=()=>$('help').showModal();
+const q=el('<button class="b pro" id="q">?</button>');head.append(q);q.dataset.tip='Help and shortcuts';q.setAttribute('aria-label','Help and shortcuts');q.style.fontSize='20px';q.onclick=()=>$('help').showModal();
 Object.assign(P,{pick:'M14 4a3 3 0 014 4l-3 3 1 1-2 2-6-6 2-2 1 1zM11 9l-7 7-1 5 5-1 7-7',smudge:'M12 3s7 8 7 12a7 7 0 01-14 0c0-4 7-12 7-12z',fill:'M5 11l7-7 7 7-7 7zM5 11h14M20 16v4',grad:'M3 4h18v16H3zM3 20L21 4',rect:'M4 6h16v12H4z',oval:'M12 5c5 0 9 3 9 7s-4 7-9 7-9-3-9-7 4-7 9-7z',line:'M4 20L20 4',zoom:'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5M8 11h6M11 8v6',redo:'M15 7l5 5-5 5M20 12H10a6 6 0 00-6 6'});
 for(const[t,n]of[['pick','Eyedropper (I)'],['smudge','Blur brush'],['fill','Paint bucket (G)'],['grad','Gradient (G)'],['rect','Rectangle (U)'],['oval','Ellipse (U)'],['line','Line (U)'],['zoom','Zoom (Z), Alt-click to zoom out']]){const b=el('<button class="b pro"></button>');b.dataset.t=t;$('tools').append(b);icon(b,t,n)}
 const rb=el('<button class="b pro"></button>');$('undo').after(rb);icon(rb,'redo','Redo');
@@ -170,7 +158,7 @@ for(const n in F){const b=el('<button class="b text-sm"></button>');b.textConten
 $('panel').prepend(wheel);$('panel').append(fx);
 const left=el('<aside id="left"></aside>');app.prepend(left);let homes=[],on=false;
 const parts=[$('tools'),$('color').parentNode,$('panel')];
-go.onclick=()=>{on=!on;if(on){homes=parts.map(p=>{const m=document.createComment('');p.before(m);left.append(p);return[p,m]})}else{homes.forEach(([p,m])=>m.replaceWith(p));document.querySelector('[data-t=none]').click();c.style.width=c.style.maxWidth='';zoom=0}document.body.classList.toggle('studio',on);go.textContent=on?'Back to basic':'Get started';scrollTo(0,0)};
+homes=parts.map(p=>{const m=document.createComment('');p.before(m);left.append(p);return[p,m]});on=true;document.body.classList.add('studio');
 let zoom=0,d=null,soft;
 const cur=()=>c.getBoundingClientRect().width/c.width,setZoom=z=>{zoom=z&&Math.max(.05,Math.min(8,z));c.style.maxWidth=z?'none':'';c.style.width=z?c.width*zoom+'px':'';delete c.dataset.fit};window.zoomTo=setZoom;window.zoomNow=cur;
 const down=c.onpointerdown,move=c.onpointermove,up=c.onpointerup;
@@ -191,7 +179,6 @@ addEventListener('keydown',e=>{if(!on||$('help').open||e.target.matches('input:n
 <style>
 .num{width:4rem;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 6px;float:right}
 details{border-bottom:1px solid var(--line);padding:8px 0}summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between}summary::after{content:'›';transition:transform .2s}details[open]>summary::after{transform:rotate(90deg)}
-.studio #go,.studio #why{display:none}
 .studio details.pro{display:block}
 .over{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 24px 24px}.over[hidden]{display:none}
 #pal{width:28rem;max-width:92vw}#pal button{display:block;width:100%;text-align:left}
@@ -200,24 +187,24 @@ details{border-bottom:1px solid var(--line);padding:8px 0}summary{cursor:pointer
 <style>
 .project-cards{display:flex;flex-direction:column;gap:10px}.project-card{position:relative;display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-width:0}.project-open{display:flex;align-items:center;gap:14px;text-align:left;min-width:0;flex:1}.project-thumb{width:92px;height:68px;object-fit:cover;border-radius:8px;background:var(--bg);flex:none}.project-info{display:flex;flex-direction:column;min-width:0}.project-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.project-sub{font-size:12px;color:var(--mute)}.project-actions{position:relative;display:flex;align-items:center;gap:3px}.project-menu{font-size:24px;line-height:1}.project-delete{font-size:20px;color:#e87979}.project-popover{position:absolute;right:32px;top:100%;z-index:50;min-width:145px;padding:5px;border:1px solid var(--line);border-radius:9px;background:var(--panel);box-shadow:0 12px 30px #0006}.project-popover[hidden]{display:none}.project-popover button{display:block;width:100%;padding:8px;text-align:left;border-radius:6px}.project-popover button:hover{background:var(--bg);color:var(--hi)}.project-empty{color:var(--mute);padding:18px}.project-cards.grid-mode{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}.grid-mode .project-card{display:flex;flex-direction:column;align-items:stretch;padding:8px}.grid-mode .project-open{display:flex;flex-direction:column;align-items:stretch;gap:8px}.grid-mode .project-thumb{width:100%;height:115px}.grid-mode .project-info{padding:0 3px 5px}.grid-mode .project-actions{justify-content:flex-end}.grid-mode .project-popover{right:30px;top:auto;bottom:100%}
 </style>
-<div id="auth" class="over" hidden><div class="max-w-sm mx-auto text-center"><h2 id="atitle" class="text-3xl font-extrabold"></h2><p class="text-sm text-[var(--mute)] my-3">Sign in to use the same Halide account and cloud projects as the website.</p><form id="aform"><input id="uname" autocomplete="username" placeholder="Username" aria-label="Username" class="b w-full mb-2"><input id="email" required aria-label="Email" class="b w-full mb-2"><input id="pass" type="password" required placeholder="Password" aria-label="Password" class="b w-full"><button id="ago" class="b on mt-3"></button></form><p id="aerr" class="text-sm my-2" role="alert"></p><button class="b text-sm" id="amode"></button><button class="b text-sm" data-x>Cancel</button></div></div>
-<div id="gallery" class="over" hidden><div class="max-w-4xl mx-auto"><div class="flex flex-wrap gap-2 items-center"><h2 class="text-3xl font-extrabold mr-auto">Your projects</h2><div class="flex gap-1" aria-label="Project view"><button class="b" id="listview" aria-label="List view" title="List view">☷</button><button class="b" id="gridview" aria-label="Grid view" title="Grid view">▦</button></div><button class="b text-3xl" id="plus" aria-label="New project from a photo">+</button><button class="b" data-x>Home</button><button class="b" id="out">Sign out</button></div><div id="cards" class="project-cards mt-6"></div></div></div>
+<div id="auth" class="over" hidden><div class="max-w-sm mx-auto text-center"><h2 id="atitle" class="text-3xl font-extrabold"></h2><p class="text-sm text-[var(--mute)] my-3">Sign in to use the same Halide account and cloud projects as the website.</p><form id="aform"><input id="uname" autocomplete="username" placeholder="Username" aria-label="Username" class="b w-full mb-2"><input id="email" required aria-label="Email" class="b w-full mb-2"><input id="pass" type="password" required placeholder="Password" aria-label="Password" class="b w-full"><button id="ago" class="b on mt-3"></button></form><p id="aerr" class="text-sm my-2" role="alert"></p><button class="b text-sm" id="amode"></button></div></div>
+<div id="gallery" class="over" hidden><div class="max-w-4xl mx-auto"><div class="flex flex-wrap gap-2 items-center"><h2 class="text-3xl font-extrabold mr-auto">Your projects</h2><div class="flex gap-1" aria-label="Project view"><button class="b" id="listview" aria-label="List view" title="List view">☷</button><button class="b" id="gridview" aria-label="Grid view" title="Grid view">▦</button></div><button class="b text-3xl" id="plus" aria-label="New project from a photo">+</button><button class="b" id="out">Sign out</button></div><div id="cards" class="project-cards mt-6"></div></div></div>
 <input id="newfile" type="file" accept=".jpg,.jpeg,.png,.gif,.webp,.bmp" hidden>
 <dialog id="pal"><input id="find" class="b w-full" placeholder="Search tools and commands" aria-label="Search tools and commands"><div id="hits" class="max-h-72 overflow-auto mt-2"></div></dialog>
 <script>
 (()=>{
-const go=$('go'),studio=go.onclick,brand=document.querySelector('header b'),mkEl=(t,p,c,x)=>{const n=document.createElement(t);n.className=c||'';if(x)n.textContent=x;p.append(n);return n};
+const brand=document.querySelector('header b'),mkEl=(t,p,c,x)=>{const n=document.createElement(t);n.className=c||'';if(x)n.textContent=x;p.append(n);return n};
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let me=null,signup=true,pid=null,inside=false,stash,timer;
 const mem=new Map();
 const store=async(mode,fn)=>{try{const q=fn({getAll:()=>({kind:'all'}),get:id=>({kind:'get',id}),put:rec=>({kind:'put',rec}),delete:id=>({kind:'delete',id})});if(q.kind==='all')return await window.halide.request('GET','/api/projects');if(q.kind==='get'){const all=await window.halide.request('GET','/api/projects');return all.find(p=>String(p.id)===String(q.id))||null}if(q.kind==='put'){await window.halide.request('PUT','/api/projects/'+q.rec.id,q.rec);return q.rec}if(q.kind==='delete'){await window.halide.request('DELETE','/api/projects/'+q.id);return true}return null}catch(e){$('msg').textContent='Cloud sync failed: '+e.message;return null}};
 async function save(){if(!inside||!pid)return;const k=Math.min(1,140/Math.max(c.width,c.height)),t=mk(c.width*k|0,c.height*k|0);t.getContext('2d').drawImage(c,0,0,t.width,t.height);const previous=mem.get(pid)||await store('readonly',o=>o.get(pid));const rec={id:pid,email:me,name:previous?.name||'Untitled project',archived:!!previous?.archived,base:base.toDataURL(),paint:paint.toDataURL(),s:{...s},thumb:t.toDataURL()};mem.set(pid,rec);await store('readwrite',o=>o.put(rec))}
 const later=()=>{clearTimeout(timer);timer=setTimeout(save,1200)};['pointerup','keyup','change','click'].forEach(n=>addEventListener(n,()=>inside&&later()));
-const label=()=>go.textContent=me?'Start editing':'Get started';
+const label=()=>{};
 const close=()=>document.querySelectorAll('.over').forEach(o=>o.hidden=true);
-function enter(){close();if(inside)return;stash=[base,paint,{...s}];inside=true;studio()}
-async function home(){close();if(!inside)return;clearTimeout(timer);await save();inside=false;pid=null;studio();[base,paint,s]=stash;hist=[];sliders();render();label()}
-function auth(){$('auth').hidden=false;$('aerr').textContent='';$('atitle').textContent=$('ago').textContent=signup?'Create account':'Sign in';$('amode').textContent=signup?'I already have an account':'Create an account';$('uname').hidden=!signup;$('uname').required=signup;const m=$('email');m.type=signup?'email':'text';m.placeholder=signup?'Email':'Username or email';m.setAttribute('aria-label',m.placeholder);$('pass').value='';$('pass').minLength=signup?8:0;$('pass').autocomplete=signup?'new-password':'current-password';$('pass').placeholder=signup?'Password (8+, upper, lower, symbol)':'Password';$('uname').maxLength=16;$('uname').placeholder='Username (3 to 16 characters)';(signup?$('uname'):m).focus()}
+function enter(){close();if(inside)return;stash=[base,paint,{...s}];inside=true;head.hidden=false;app.hidden=false;document.body.classList.add('studio')}
+async function home(){if(!inside)return;clearTimeout(timer);await save();inside=false;pid=null;document.body.classList.remove('studio');head.hidden=true;app.hidden=true;[base,paint,s]=stash;hist=[];sliders();render();await projects()}
+function auth(){document.body.classList.remove('studio');head.hidden=true;app.hidden=true;$('auth').hidden=false;$('aerr').textContent='';$('atitle').textContent=$('ago').textContent=signup?'Create account':'Sign in';$('amode').textContent=signup?'I already have an account':'Create an account';$('uname').hidden=!signup;$('uname').required=signup;const m=$('email');m.type=signup?'email':'text';m.placeholder=signup?'Email':'Username or email';m.setAttribute('aria-label',m.placeholder);$('pass').value='';$('pass').minLength=signup?8:0;$('pass').autocomplete=signup?'new-password':'current-password';$('pass').placeholder=signup?'Password (8+, upper, lower, symbol)':'Password';$('uname').maxLength=16;$('uname').placeholder='Username (3 to 16 characters)';(signup?$('uname'):m).focus()}
 $('amode').onclick=()=>{signup=!signup;auth()};
 $('aform').onsubmit=async e=>{e.preventDefault();const email=$('email').value.trim().toLowerCase(),username=$('uname').value.trim(),password=$('pass').value;const fail=t=>$('aerr').textContent=t;try{if(signup){if(!/^\w{3,16}$/.test(username))return fail('Use 3 to 16 letters, numbers or underscores for your username.');if(password.length<8||password.length>72||!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[^A-Za-z0-9\s]/.test(password))return fail('Your password needs 8 to 72 characters, with an uppercase letter, a lowercase letter and a symbol.');await window.halide.request('POST','/api/signup',{username,email,password})}else{await window.halide.request('POST','/api/login',{email,password})}const user=await window.halide.request('GET','/api/me');me=user.email;mem.clear();$('pass').value='';label();await projects()}catch(err){fail(err.message||'Sign-in failed.')}}; 
 const image=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=src});
@@ -226,15 +213,15 @@ let showArchived=false;
 function viewMode(){return read('halide-project-view','list')}
 function setView(v){write('halide-project-view',v);$('cards').classList.toggle('grid-mode',v==='grid');$('listview').classList.toggle('on',v==='list');$('gridview').classList.toggle('on',v==='grid')}
 async function saveRecord(p){mem.set(p.id,p);await store('readwrite',o=>o.put(p))}
-async function projects(){close();const all=new Map((await store('readonly',o=>o.getAll())||[]).map(p=>[p.id,p]));mem.forEach((p,k)=>all.set(k,p));const mine=[...all.values()].filter(p=>p.email===me&&!!p.archived===showArchived).reverse();$('gallery').hidden=false;$('cards').replaceChildren();setView(viewMode());if(!mine.length){mkEl('p',$('cards'),'project-empty',showArchived?'No archived projects.':'No projects yet. Press + and choose a photo.');if(!showArchived)$('newfile').click()}mine.forEach((p,i)=>{const card=mkEl('article',$('cards'),'project-card');const openBtn=mkEl('button',card,'project-open');openBtn.setAttribute('aria-label','Open '+(p.name||'Untitled project'));mkEl('img',openBtn,'project-thumb').src=p.thumb;const info=mkEl('div',openBtn,'project-info');mkEl('strong',info,'project-name',p.name||'Untitled project');mkEl('span',info,'project-sub',p.archived?'Archived':'Project');openBtn.onclick=()=>open(p);const actions=mkEl('div',card,'project-actions');const menuBtn=mkEl('button',actions,'b project-menu','⋯');menuBtn.setAttribute('aria-label','Project options');const menu=mkEl('div',actions,'project-popover');menu.hidden=true;menuBtn.onclick=e=>{e.stopPropagation();document.querySelectorAll('.project-popover').forEach(m=>{if(m!==menu)m.hidden=true});menu.hidden=!menu.hidden};const item=(label,fn)=>{const b=mkEl('button',menu,'',label);b.onclick=async()=>{menu.hidden=true;await fn()}};item('Rename',async()=>{const name=prompt('Project name',p.name||'Untitled project');if(name===null)return;p.name=name.trim().slice(0,80)||'Untitled project';await saveRecord(p);projects()});item(p.archived?'Unarchive':'Archive',async()=>{p.archived=!p.archived;await saveRecord(p);projects()});item('Duplicate',async()=>{const copy={...p,id:Date.now()+Math.floor(Math.random()*1000),name:(p.name||'Untitled project')+' copy',archived:false};await saveRecord(copy);projects()});const del=mkEl('button',actions,'b project-delete','♲');del.title='Delete project';del.setAttribute('aria-label','Delete project');del.onclick=async()=>{if(!confirm('Delete “'+(p.name||'Untitled project')+'”? This cannot be undone.'))return;mem.delete(p.id);await store('readwrite',o=>o.delete(p.id));projects()}})}
+async function projects(){close();document.body.classList.remove('studio');head.hidden=true;app.hidden=true;const all=new Map((await store('readonly',o=>o.getAll())||[]).map(p=>[p.id,p]));mem.forEach((p,k)=>all.set(k,p));const mine=[...all.values()].filter(p=>p.email===me&&!!p.archived===showArchived).reverse();$('gallery').hidden=false;$('cards').replaceChildren();setView(viewMode());if(!mine.length){mkEl('p',$('cards'),'project-empty',showArchived?'No archived projects.':'No projects yet. Press + and choose a photo.');/* Wait for the user to choose +. */}mine.forEach((p,i)=>{const card=mkEl('article',$('cards'),'project-card');const openBtn=mkEl('button',card,'project-open');openBtn.setAttribute('aria-label','Open '+(p.name||'Untitled project'));mkEl('img',openBtn,'project-thumb').src=p.thumb;const info=mkEl('div',openBtn,'project-info');mkEl('strong',info,'project-name',p.name||'Untitled project');mkEl('span',info,'project-sub',p.archived?'Archived':'Project');openBtn.onclick=()=>open(p);const actions=mkEl('div',card,'project-actions');const menuBtn=mkEl('button',actions,'b project-menu','⋯');menuBtn.setAttribute('aria-label','Project options');const menu=mkEl('div',actions,'project-popover');menu.hidden=true;menuBtn.onclick=e=>{e.stopPropagation();document.querySelectorAll('.project-popover').forEach(m=>{if(m!==menu)m.hidden=true});menu.hidden=!menu.hidden};const item=(label,fn)=>{const b=mkEl('button',menu,'',label);b.onclick=async()=>{menu.hidden=true;await fn()}};item('Rename',async()=>{const name=prompt('Project name',p.name||'Untitled project');if(name===null)return;p.name=name.trim().slice(0,80)||'Untitled project';await saveRecord(p);projects()});item(p.archived?'Unarchive':'Archive',async()=>{p.archived=!p.archived;await saveRecord(p);projects()});item('Duplicate',async()=>{const copy={...p,id:Date.now()+Math.floor(Math.random()*1000),name:(p.name||'Untitled project')+' copy',archived:false};await saveRecord(copy);projects()});const del=mkEl('button',actions,'b project-delete','♲');del.title='Delete project';del.setAttribute('aria-label','Delete project');del.onclick=async()=>{if(!confirm('Delete “'+(p.name||'Untitled project')+'”? This cannot be undone.'))return;mem.delete(p.id);await store('readwrite',o=>o.delete(p.id));projects()}})}
 const oldLoad=load;load=(...a)=>{if(inside){save();pid=Date.now()}oldLoad(...a)};
 $('plus').onclick=()=>$('newfile').click();$('listview').onclick=()=>{setView('list');projects()};$('gridview').onclick=()=>{setView('grid');projects()};document.addEventListener('click',e=>{if(!e.target.closest('.project-actions'))document.querySelectorAll('.project-popover').forEach(m=>m.hidden=true)});
 $('newfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!/\.(jpe?g|png|gif|webp|bmp)$/i.test(f.name))return;const u=URL.createObjectURL(f),i=await image(u);enter();load(i,i.width,i.height);s={...zero};sliders();URL.revokeObjectURL(u);requestAnimationFrame(()=>requestAnimationFrame(save))};
-go.onclick=()=>me?projects():auth();label();window.halide.request('GET','/api/me').then(user=>{me=user.email;label()}).catch(()=>{me=null;label()});
-$('out').onclick=async()=>{try{await window.halide.request('POST','/api/logout')}catch(e){}me=null;mem.clear();close();label()};
-document.querySelectorAll('[data-x]').forEach(b=>b.onclick=close);
+$('out').onclick=async()=>{try{await window.halide.request('POST','/api/logout')}catch(e){}me=null;mem.clear();close();document.body.classList.remove('studio');head.hidden=true;app.hidden=true;signup=false;auth()};
 brand.innerHTML='<span class="inline-block w-5 h-5 rounded-full mr-2 align-[-3px]" style="background:conic-gradient(#7c9cff,#ff7ab6,#ffd27a,#7c9cff)"></span>Halide';brand.style.cursor='pointer';brand.tabIndex=0;brand.onclick=home;brand.onkeydown=e=>e.key==='Enter'&&home();
-const why=mkEl('section',document.body,'max-w-4xl mx-auto px-6 py-12');why.id='why';mkEl('h2',why,'text-3xl font-extrabold mb-4','Why should you choose Halide?');const grid=mkEl('div',why,'grid md:grid-cols-3 gap-6');
+async function start(){close();head.hidden=true;app.hidden=true;try{const user=await window.halide.request('GET','/api/me');me=user.email;signup=false;await projects()}catch(e){me=null;signup=false;auth()}}
+start();
+
 [['Your photos stay with you','Editing happens in your browser.'],['Familiar keys','Common Photoshop shortcuts work in the Studio.'],['Comfortable to look at','Pick dark, soft dark, light or soft light.']].forEach(([h,t])=>{const d=mkEl('div',grid);mkEl('h3',d,'font-semibold',h);mkEl('p',d,'text-[var(--mute)]',t)});
 const fx=mkEl('div',$('panel'),'pro');mkEl('h2',fx,'','Effects');
 const paintOn=fn=>{keep();const src=base;base=mk(src.width,src.height);const g=base.getContext('2d');g.drawImage(src,0,0);fn(g,base.width,base.height,src);render()},tint=(g,w,h,col,op)=>{g.globalCompositeOperation=op;g.fillStyle=col;g.fillRect(0,0,w,h)};
@@ -255,10 +242,6 @@ $('keys').textContent+='\nCtrl+Shift+F Search everything';
 <style>
 input.ghost{display:none}
 .graph{display:block;width:100%;height:120px;border:1px solid var(--line);border-radius:10px;background:var(--bg);touch-action:none;cursor:ns-resize;margin-bottom:8px}
-.studio .nav,.studio #mega{display:none}
-#mega{position:absolute;left:8px;right:8px;z-index:25;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 20px 40px #0004}#mega[hidden]{display:none}
-#mega button{display:flex;gap:12px;align-items:center;text-align:left}
-.tile{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--bg);color:var(--hi);border:1px solid var(--line)}
 </style>
 <script>
 (()=>{
@@ -274,16 +257,6 @@ function graphs(){document.querySelectorAll('input[type=range]:not(#size)').forE
 let cv;const show=()=>{cv=document.createElement('canvas');cv.className='graph';cv.dataset.key=key;cv.setAttribute('aria-label',key+' graph, drag up or down');gwin(cv,key,()=>btn.onclick({preventDefault(){}}));plot(cv,r);const set=e=>{const b=cv.getBoundingClientRect(),t=Math.max(0,Math.min(1,1-(e.clientY-b.top)/b.height));r.value=Math.round(+r.min+t*(r.max-r.min));r.dispatchEvent(new Event('input',{bubbles:true}))};cv.onpointerdown=e=>{if(r.dataset.k)keep();cv.setPointerCapture(e.pointerId);set(e)};cv.onpointermove=e=>e.buttons&&set(e)};
 r.addEventListener('input',()=>cv&&plot(cv,r));btn.onclick=e=>{e.preventDefault();if(cv){cv.remove();cv=null;openSet.delete(key);$('gwin').hidden=true}else{openSet.add(key);show()}};if(openSet.has(key))show()})}
 const old=sliders;sliders=()=>{old();graphs()};graphs();
-const $$=(h)=>{const t=document.createElement('template');t.innerHTML=h;return t.content.firstChild};
-const head=document.querySelector('header'),brand=head.querySelector('b');brand.classList.remove('mr-auto');
-const nav=$$('<nav class="nav flex flex-wrap gap-1 mx-auto"><button class="b" aria-expanded="false">Features ⌄</button><button class="b">Why Halide</button><button class="b">Shortcuts</button></nav>'),space=$$('<span class="mr-auto"></span>');brand.after(nav,space);
-const mega=$$('<div id="mega" hidden><div class="grid md:grid-cols-3 gap-5"><div class="md:col-span-2 grid sm:grid-cols-2 gap-3 content-start"></div><div class="hidden md:grid place-items-center rounded-2xl bg-[var(--bg)] min-h-[260px]"><div class="w-40 h-40 rounded-full" style="background:conic-gradient(#7c9cff,#ff7ab6,#ffd27a,#7c9cff);-webkit-mask:radial-gradient(transparent 42%,#000 43%);mask:radial-gradient(transparent 42%,#000 43%)"></div></div></div></div>');head.after(mega);
-const list=mega.firstChild.firstChild,toggle=o=>{mega.hidden=!o;nav.children[0].setAttribute('aria-expanded',o)},go=()=>{toggle(false);$('go').click()};
-[['cmp','Adjustments','Exposure, color and grain graphs'],['brush','Paint and draw','Brush, shapes and gradients'],['smudge','Blur and filters','Soften, sharpen and pixelate'],['Film','Looks and effects','One-click styles'],['crop','Crop and rotate','Reframe your photo'],['open','Projects','Pick up where you left off']].forEach(([i,n,d])=>{const b=$$(`<button class="b"><span class="tile"><svg viewBox="0 0 24 24"><path d="${P[i]}"/></svg></span><span><b class="block">${n}</b><span class="text-sm text-[var(--mute)]">${d}</span></span></button>`);b.onclick=go;list.append(b)});
-const cta=$$('<button class="b sm:col-span-2 justify-between bg-[var(--bg)]"><b>Open the Studio</b><span>›</span></button>');cta.onclick=go;list.append(cta);
-nav.children[0].onclick=()=>toggle(mega.hidden);nav.children[1].onclick=()=>{toggle(false);$('why').scrollIntoView({behavior:'smooth'})};nav.children[2].onclick=()=>{toggle(false);$('help').showModal()};
-addEventListener('keydown',e=>e.key==='Escape'&&toggle(false));addEventListener('pointerdown',e=>{if(!mega.hidden&&!mega.contains(e.target)&&!nav.contains(e.target))toggle(false)});
-$('why').className='px-6 py-16';$('why').innerHTML='<div class="max-w-5xl mx-auto grid md:grid-cols-2 gap-8"><div><p class="text-sm text-[var(--mute)] mb-3">Why Halide</p><h2 class="text-5xl md:text-6xl font-extrabold">Less setup,<br>more editing.</h2></div><div class="text-lg text-[var(--mute)] space-y-5"><p>Open a photo in your browser and start working. Your pictures are edited on your own device.</p><p>Use graphs to shape light and color, familiar keys to switch tools, and whichever of the four themes is easiest on your eyes.</p></div></div>';
 })();
 </script>
 <style>
@@ -320,7 +293,7 @@ let fx=null,soft,last=false;
 const all=document.createElement('button');all.id='all';all.className='b on';all.textContent='Apply to whole photo';all.hidden=true;$('color').parentNode.append(all);all.onclick=()=>fx&&fx.run();
 const clear=()=>{fx?.btn.classList.remove('on');fx=null;all.hidden=true};
 for(const d of $('panel').querySelectorAll('details')){if(!/^(Filters|Effects)$/.test(d.querySelector('summary').textContent))continue;for(const b of d.querySelectorAll('button:not([data-tip])')){const run=b.onclick;b.onclick=()=>{document.querySelectorAll('[data-t]').forEach(t=>t.classList.remove('on'));clear();fx={btn:b,run};b.classList.add('on');tool='fx';all.hidden=false;$('msg').textContent='Drag on the photo to paint '+b.textContent+'.'}}}
-$('tools').addEventListener('click',e=>e.target.dataset.t&&clear());$('go').addEventListener('click',clear);
+$('tools').addEventListener('click',e=>e.target.dataset.t&&clear());
 document.querySelector('header b').addEventListener('click',()=>{clear();if(!win.hidden)now.close();c.style.width=''});
 const down=c.onpointerdown,move=c.onpointermove,up=c.onpointerup;
 const dab=p=>{const g=base.getContext('2d');g.save();g.beginPath();g.arc(...p,$('size').value/2,0,7);g.clip();g.clearRect(0,0,base.width,base.height);g.drawImage(soft,0,0);g.restore();render()};
@@ -374,7 +347,6 @@ render();
 })();
 </script>
 <style>
-body #app #stage{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px}
 #stage canvas{flex:none}
 .studio #zbox{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
 #zbox input[type=range]{width:7rem}#zbox .num{float:none;width:4.5rem}#zbox .b{padding:2px 8px}
@@ -398,66 +370,4 @@ sync();
 })();
 </script>
 
-<style>
-/* Desktop app: auth/projects are the only non-editor screens. */
-body:not(.studio) header, body:not(.studio) #hero,
-body:not(.studio) #app, body:not(.studio) #why { display:none !important; }
-body:not(.studio) { min-height:100vh; overflow:hidden; }
-body.studio #hero, body.studio #why { display:none !important; }
-body.studio header nav, body.studio header #mega,
-body.studio header #go { display:none !important; }
-</style>
-<script>
-(()=>{
-  const header=document.querySelector('header');
-  const brand=header?.querySelector('b');
-  document.querySelector('#hero')?.remove();
-  document.querySelector('#why')?.remove();
-  header?.querySelector('nav')?.remove();
-  document.querySelector('#mega')?.remove();
-  // The projects screen is the home screen; don't expose a separate Home/Cancel route.
-  document.querySelectorAll('#gallery [data-x], #auth [data-x]').forEach(el=>el.remove());
-  if(brand){
-    brand.onclick=async()=>{ await home(); await projects(); };
-    brand.onkeydown=async e=>{if(e.key==='Enter'){await home();await projects();}};
-  }
-  // Do not launch the file picker just because the account has no projects.
-  // Users can choose + when they're ready to create one.
-  const originalProjects=projects;
-  projects=async()=>{await originalProjects();};
-  // Keep a visible startup screen while checking the saved session.
-  const boot=document.createElement('div');
-  boot.id='boot';
-  boot.className='over';
-  boot.innerHTML='<div style="min-height:60vh;display:grid;place-items:center;text-align:center"><div><div style="font-size:28px;font-weight:800">Halide</div><p style="color:var(--mute);margin-top:8px">Connecting to your account…</p></div></div>';
-  document.body.append(boot);
-  const start=async()=>{
-    close();
-    boot.hidden=false;
-    try{
-      const user=await Promise.race([
-        window.halide.request('GET','/api/me'),
-        new Promise((_,reject)=>setTimeout(()=>reject(new Error('The account server is taking too long to respond. You can sign in again when it is available.')),12000))
-      ]);
-      me=user.email;
-      label();
-      await projects();
-    }catch(error){
-      me=null;
-      signup=false;
-      label();
-      auth();
-      if(error?.message?.includes('taking too long')) $('aerr').textContent=error.message;
-    }finally{
-      boot.hidden=true;
-    }
-  };
-  go.onclick=()=>me?projects():auth();
-  $('out').onclick=async()=>{
-    try{await window.halide.request('POST','/api/logout')}catch(e){}
-    me=null;mem.clear();close();label();auth();
-  };
-  start();
-})();
-</script>
 </body></html>
