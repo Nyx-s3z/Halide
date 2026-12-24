@@ -397,4 +397,50 @@ stage.addEventListener('touchend',e=>{if(e.touches.length<2)dist=0});
 sync();
 })();
 </script>
+
+<style>
+/* Desktop app: auth/projects are the only non-editor screens. */
+body:not(.studio) header, body:not(.studio) #hero,
+body:not(.studio) #app, body:not(.studio) #why { display:none !important; }
+body:not(.studio) { min-height:100vh; overflow:hidden; }
+body.studio #hero, body.studio #why { display:none !important; }
+body.studio header nav, body.studio header #mega,
+body.studio header #go { display:none !important; }
+</style>
+<script>
+(()=>{
+  const header=document.querySelector('header');
+  const brand=header?.querySelector('b');
+  document.querySelector('#hero')?.remove();
+  document.querySelector('#why')?.remove();
+  header?.querySelector('nav')?.remove();
+  document.querySelector('#mega')?.remove();
+  // The projects screen is the home screen; don't expose a separate Home/Cancel route.
+  document.querySelectorAll('#gallery [data-x], #auth [data-x]').forEach(el=>el.remove());
+  if(brand){
+    brand.onclick=async()=>{ await home(); await projects(); };
+    brand.onkeydown=async e=>{if(e.key==='Enter'){await home();await projects();}};
+  }
+  // Do not launch the file picker just because the account has no projects.
+  // Users can choose + when they're ready to create one.
+  const originalProjects=projects;
+  projects=async()=>{await originalProjects();};
+  // Restore the correct first screen only after the saved session check finishes.
+  const start=async()=>{
+    close();
+    try{
+      const user=await window.halide.request('GET','/api/me');
+      me=user.email;
+      label();
+      await projects();
+    }catch{
+      me=null;
+      label();
+      auth();
+    }
+  };
+  go.onclick=()=>me?projects():auth();
+  start();
+})();
+</script>
 </body></html>
