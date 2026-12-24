@@ -425,18 +425,31 @@ body.studio header #go { display:none !important; }
   // Users can choose + when they're ready to create one.
   const originalProjects=projects;
   projects=async()=>{await originalProjects();};
-  // Restore the correct first screen only after the saved session check finishes.
+  // Keep a visible startup screen while checking the saved session.
+  const boot=document.createElement('div');
+  boot.id='boot';
+  boot.className='over';
+  boot.innerHTML='<div style="min-height:60vh;display:grid;place-items:center;text-align:center"><div><div style="font-size:28px;font-weight:800">Halide</div><p style="color:var(--mute);margin-top:8px">Connecting to your account…</p></div></div>';
+  document.body.append(boot);
   const start=async()=>{
     close();
+    boot.hidden=false;
     try{
-      const user=await window.halide.request('GET','/api/me');
+      const user=await Promise.race([
+        window.halide.request('GET','/api/me'),
+        new Promise((_,reject)=>setTimeout(()=>reject(new Error('The account server is taking too long to respond. You can sign in again when it is available.')),12000))
+      ]);
       me=user.email;
       label();
       await projects();
-    }catch{
+    }catch(error){
       me=null;
+      signup=false;
       label();
       auth();
+      if(error?.message?.includes('taking too long')) $('aerr').textContent=error.message;
+    }finally{
+      boot.hidden=true;
     }
   };
   go.onclick=()=>me?projects():auth();
