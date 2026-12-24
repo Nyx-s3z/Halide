@@ -40,11 +40,20 @@ ipcMain.handle('halide:request', async (_event, { method = 'GET', route, body })
   const headers = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (sessionToken) headers.Cookie = 'sid=' + sessionToken;
-  const response = await fetch(API + route, {
-    method,
-    headers,
-    body: body === undefined ? undefined : JSON.stringify(body)
-  });
+  let response;
+  try {
+    response = await fetch(API + route, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(10000)
+    });
+  } catch (error) {
+    if (error.name === 'TimeoutError' || error.name === 'AbortError') {
+      throw new Error('The Halide server took too long to respond. Check your connection and try again.');
+    }
+    throw new Error('Could not connect to the Halide server. Check your internet connection and try again.');
+  }
   const cookies = response.headers.getSetCookie?.() || [];
   const sid = cookies.map(value => value.match(/(?:^|;\s*)sid=([^;]+)/)).find(Boolean);
   if (sid) saveSession(decodeURIComponent(sid[1]));
