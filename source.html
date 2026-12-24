@@ -440,6 +440,10 @@ body.studio header #go { display:none !important; }
     }
   };
   go.onclick=()=>me?projects():auth();
+  $('out').onclick=async()=>{
+    try{await window.halide.request('POST','/api/logout')}catch(e){}
+    me=null;mem.clear();close();label();auth();
+  };
   start();
 })();
 </script>
