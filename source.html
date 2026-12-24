@@ -92,7 +92,7 @@ c.onpointerdown=e=>{if(tool==='none')return;const p=at(e);c.setPointerCapture(e.
 c.onpointermove=e=>{if(!drag)return;const p=at(e);if(tool==='crop'){drag.l=p;draw([...drag.a,p[0]-drag.a[0],p[1]-drag.a[1]])}else{stroke(drag.l,p);drag.l=p}};
 c.onpointercancel=()=>{drag=null;render()};
 c.onpointerup=()=>{if(drag&&tool==='crop'){const cl=(v,m)=>Math.max(0,Math.min(m,v)),[x1,x2]=[drag.a[0],drag.l[0]].map(v=>cl(v,base.width)).sort((a,b)=>a-b),[y1,y2]=[drag.a[1],drag.l[1]].map(v=>cl(v,base.height)).sort((a,b)=>a-b),w=x2-x1|0,h=y2-y1|0;if(w>10&&h>10){keep();[base,paint]=[base,paint].map(a=>{const n=mk(w,h);n.getContext('2d').drawImage(a,-x1,-y1);return n})}render()}drag=null};
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(!/\.(jpe?g|png|gif|webp|bmp)$/i.test(f.name)){$('msg').textContent='Choose a photo file: JPG, PNG, GIF, WebP or BMP.';$('msg').scrollIntoView({block:'center'});e.target.value='';return}const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{s={...zero};sliders();load(i,i.width,i.height);URL.revokeObjectURL(u);$('hero').hidden=true;$('msg').textContent=''};i.onerror=()=>$('msg').textContent='That file couldn’t be opened. Try a JPEG, PNG or WebP.';i.src=u;e.target.value=''};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(!/\.(jpe?g|png|gif|webp|bmp)$/i.test(f.name)){$('msg').textContent='Choose a photo file: JPG, PNG, GIF, WebP or BMP.';$('msg').scrollIntoView({block:'center'});e.target.value='';return}const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{s={...zero};sliders();load(i,i.width,i.height);URL.revokeObjectURL(u);$('msg').textContent=''};i.onerror=()=>$('msg').textContent='That file couldn’t be opened. Try a JPEG, PNG or WebP.';i.src=u;e.target.value=''};
 let dl=null;window.claude?.use('downloads').then(d=>dl=d);
 $('save').onclick=()=>{raw=false;draw();c.toBlob(async b=>{try{if(dl)await dl.save({filename:'halide-edit.png',data:b});else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='halide-edit.png';a.click()}}catch(e){$('msg').textContent='The photo wasn’t saved.'}})};
 function theme(v){document.documentElement.dataset.look=v;$('look').value=v;try{localStorage.setItem('halide-look',v)}catch(e){}}
@@ -111,7 +111,7 @@ icon($('file').parentNode,'open','Open photo');icon(document.querySelector('a[hr
 [...$('looks').children].forEach(b=>icon(b,b.textContent,b.textContent));
 </script><style>
 .pro,#left{display:none}
-.studio .pro{display:inline-block}.studio div.pro{display:block}.studio #hero,.studio #color{display:none}
+.studio .pro{display:inline-block}.studio div.pro{display:block}.studio #color{display:none}
 .studio #left{display:block;width:100%;background:var(--panel);border-radius:12px;padding:10px}
 @media(min-width:768px){.studio #left{width:18rem;flex:none}}
 .studio #panel{width:auto;padding:0}.studio #side{display:none}
