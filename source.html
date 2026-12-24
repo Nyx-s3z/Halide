@@ -193,7 +193,7 @@ details{border-bottom:1px solid var(--line);padding:8px 0}summary{cursor:pointer
 <dialog id="pal"><input id="find" class="b w-full" placeholder="Search tools and commands" aria-label="Search tools and commands"><div id="hits" class="max-h-72 overflow-auto mt-2"></div></dialog>
 <script>
 (()=>{
-const brand=document.querySelector('header b'),mkEl=(t,p,c,x)=>{const n=document.createElement(t);n.className=c||'';if(x)n.textContent=x;p.append(n);return n};
+const head=document.querySelector('header'),app=$('app'),brand=head.querySelector('b'),mkEl=(t,p,c,x)=>{const n=document.createElement(t);n.className=c||'';if(x)n.textContent=x;p.append(n);return n};
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let me=null,signup=true,pid=null,inside=false,stash,timer;
 const mem=new Map();
